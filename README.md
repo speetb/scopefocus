@@ -6,7 +6,7 @@ The stepper driver is powered from either the USB or from an 5.5 mm barrel conne
 
 Currently works:
 - Stepper motor control
-- Reading temperature
+- Reading temperature (in the background, every second while the motor stands still)
 - Communication with EKOS using Moonlite protocol https://indilib.org/media/kunena/attachments/1/HighResSteppermotor107.pdf
 - Backlash compensation: the final approach is always made from the same direction
 
@@ -17,11 +17,11 @@ Using hardware:
 - VS1838 IR receiver (on the v1.0 board, but not used by the current firmware: IR support was removed in June 2024)
 - Nema 17 stepper motor
 
-Using libraries:
-- Accelstepper https://www.airspayce.com/mikem/arduino/AccelStepper/index.html
-- TMC2130 https://github.com/teemuatlut/TMC2130Stepper
+No extra libraries are needed. The firmware compiles with Seeed SAMD Boards 1.8.5 (board: Seeeduino XIAO).
 
-The firmware compiles with Seeed SAMD Boards 1.8.5 (board: Seeeduino XIAO), AccelStepper 1.64 and TMC2130Stepper 2.5.1.
+## Installing
+
+Download the whole repository and open `Seeeduino_TMC2130_accelstepper/Seeeduino_TMC2130_accelstepper.ino` in the Arduino IDE. Keep `FastStepper.h` and `FastStepper.cpp` in the same folder: they are the stepper library of this project. It replaces AccelStepper and makes the steps in a timer interrupt, see the explanation at the top of `FastStepper.h`.
 
 ## Board versions
 
@@ -44,18 +44,20 @@ An early version of the v1.0 KiCad files is available in the [history of this re
 ## TODO
 
 - ~~Implement faster IR recieve library. Maybe: https://github.com/NicoHood/IRLremote~~ Library only for AVR/ ESP boards
-- Make temp reading fast (fast analog read) and non-blocking (example: BlinkWithOutDelay).
-- Reduce/ eliminate floating point math.
-- Create own fast stepper library using:
-  - Direct port manipulation https://forum.seeedstudio.com/t/direct-port-access-in-arduino-ide/253807/6
-  - 50 % duty cycle step pulsewidth as needed for TMC2130 mycroplyer https://download.mikroe.com/documents/datasheets/TMC220x_TMC222x_Datasheet.pdf#page=59
-  - Microstepping to low value for fast moves and in the last phase of movement set the 'microstepping phase angle' using more micro-stepping.
+- ~~Make temp reading fast (fast analog read) and non-blocking (example: BlinkWithOutDelay).~~ Done
+- ~~Reduce/ eliminate floating point math.~~ Done
+- ~~Create own fast stepper library using:~~ Done, see `FastStepper.h`
+  - ~~Direct port manipulation https://forum.seeedstudio.com/t/direct-port-access-in-arduino-ide/253807/6~~
+  - ~~50 % duty cycle step pulsewidth as needed for TMC2130 mycroplyer https://download.mikroe.com/documents/datasheets/TMC220x_TMC222x_Datasheet.pdf#page=59~~
+  - Not done: microstepping to low value for fast moves and more micro-stepping in the last phase of movement. The TMC2130 already interpolates the steps to 256 microsteps and making the steps takes the XIAO only a few percent of its time, so it would add a risk of position errors for little gain.
 - ~~Eliminate backlash by always moving from one direction as the final move.~~ Done
  
 Not for now, but something to think about:
 - Use the servo output and enable 'mirror lock' as a functionality (bool MirrorLock = true/ false) for Schmidt-Cassegrain telescopes.
 
 Code originally adopted from https://github.com/orlyandico/arduino-focuser-moonlite
+
+The settings and the current formula for the TMC2130 come from the TMC2130Stepper library by teemuatlut (MIT license) https://github.com/teemuatlut/TMC2130Stepper
 
 
 Here is the prototype connected to my 8" Celestron:
