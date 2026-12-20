@@ -1,64 +1,99 @@
-# Scopefocus
+# ScopeFocus
 
-To reduce the amount of wires and additional modules on the telescope, this focuser controller is implemented on the back of a stepper motor and requires only 1 connection (USB)
-At the same time, it will allow the use of more power and the connection to a temperature sensor and a RC servo (for future work).
-The stepper driver is powered from either the USB or from an 5.5 mm barrel connector (up to 24 V) selectable by a jumper.
+A small motor focuser for telescopes. The electronics sit on the back of the stepper motor, so it needs only one cable: USB. It works with EKOS (KStars/INDI) as a MoonLite focuser.
 
-Currently works:
-- Stepper motor control
-- Reading temperature (in the background, every second while the motor stands still)
-- Communication with EKOS using Moonlite protocol https://indilib.org/media/kunena/attachments/1/HighResSteppermotor107.pdf
+![ScopeFocus on an 8" Celestron](images/installed.jpg)
+
+> **Status (December 2026):** the firmware has been largely rewritten: motor control, motor driver and temperature measurement. It compiles for all board versions and passed the tests in a simulator, but it has **not been tested on a real motor yet**. The last version before these changes is [877cc9c](https://github.com/speetb/scopefocus/tree/877cc9c) (June 2024).
+
+## Features
+
+- Control from EKOS over USB, with the Moonlite protocol
+- Smooth and quiet motor control, with steps that are not delayed by USB traffic
 - Backlash compensation: the final approach is always made from the same direction
+- Temperature measurement, every second while the motor stands still
+- Power from USB or from a 5.5 mm barrel connector (up to 24 V), selected with a jumper
+- No extra Arduino libraries needed
 
-Using hardware:
-- Seeeduino XIAO https://wiki.seeedstudio.com/Seeeduino-XIAO/
-- Fysetc TMC2130 v1.1 stepper motor driver https://wiki.fysetc.com/TMC2130
-- TMP36 temperature sensor connected via a three-pin connector https://www.analog.com/media/en/technical-documentation/data-sheets/TMP35_36_37.pdf
-- VS1838 IR receiver (on the v1.0 board, but not used by the current firmware: IR support was removed in June 2024)
-- Nema 17 stepper motor
+The board also has an infrared receiver and a connector for an RC servo. The current firmware doesn't use them.
 
-No extra libraries are needed. The firmware compiles with Seeed SAMD Boards 1.8.5 (board: Seeeduino XIAO).
+## Contents
+
+| Folder | Contents |
+|---|---|
+| [firmware/ScopeFocus](firmware/ScopeFocus) | The Arduino sketch, with its own stepper library `FastStepper` |
+| [hardware](hardware/README.md) | Parts, pins per board version, wiring, schematic and circuit board |
+| [images](images) | Photos |
 
 ## Installing
 
-Download the whole repository and open `Seeeduino_TMC2130_accelstepper/Seeeduino_TMC2130_accelstepper.ino` in the Arduino IDE. Keep `FastStepper.h` and `FastStepper.cpp` in the same folder: they are the stepper library of this project. It replaces AccelStepper and makes the steps in a timer interrupt, see the explanation at the top of `FastStepper.h`.
+1. Download or clone the whole repository.
+2. In the Arduino IDE, add this address under *File > Preferences > Additional boards manager URLs*: `https://files.seeedstudio.com/arduino/package_seeeduino_boards_index.json`
+3. Install **Seeed SAMD Boards** in the boards manager (tested with 1.8.5) and select the board **Seeeduino XIAO**.
+4. Open `firmware/ScopeFocus/ScopeFocus.ino`. Keep the `FastStepper` files in the same folder.
+5. **Select the pins of your board version** at the top of the sketch: uncomment the set for your board and comment out the others. The set for v1.2 is active by default.
+6. Upload the sketch.
 
-## Board versions
+> **Warning:** the wrong pin set can damage the temperature sensor or the infrared receiver. See the [pins per board version](hardware/README.md#board-versions).
 
-The pins differ per board version. Before uploading, check that the pin definitions at the top of `Seeeduino_TMC2130_accelstepper.ino` match your board: uncomment the set for your version and comment out the others. **The v1.2 set is active by default.**
+## Settings
 
-| Signal | Prototype and v1.0 | v1.1 | v1.2 (default) |
-|---|---|---|---|
-| Enable (EN) | 6 | 5 | 3 |
-| Direction (DIR) | 5 | 4 | 2 |
-| Step (STEP) | 4 | 3 | 1 |
-| Chip select (CS) | 7 | 7 | 7 |
-| Temperature sensor | A2 | A0 | A0 |
+The settings are at the top of the sketch, each with a short explanation. These are the ones you are most likely to change:
 
-With the wrong set the motor will not move. Do not use the v1.1 or v1.2 set on a v1.0 board: it drives pins that are connected to the outputs of the temperature sensor and/or the IR receiver.
+| Setting | Default | Meaning |
+|---|---|---|
+| `TurnDir` | `true` | Direction of rotation |
+| `RunCurrent` | 1000 | Motor current when moving, in mA |
+| `HoldCurrent` | 100 | Motor current when standing still, in mA |
+| `MaxSpeed` | 3000 | Speed in microsteps/s |
+| `MaxAcc` | 6000 | Acceleration in microsteps/s² |
+| `Microsteps` | 16 | Microsteps per full step |
+| `Backlash` | 500 | How far to go too far on outward moves, in microsteps |
 
-`Schematic.PNG` and `PCB01.PNG` show v1.0. There are no drawings of v1.1 and v1.2 in this repository.
+The sketch doesn't compile if a speed, current or microstep setting is not possible, and tells you which one.
 
-An early version of the v1.0 KiCad files is available in the [history of this repository](https://github.com/speetb/scopefocus/tree/34145fb) (`Focuser01.sch`, `Focuser01.kicad_pcb` and `Focuser01.pro`). They are from the day before the final `Schematic.PNG` and `PCB01.PNG`, so check them against those images before ordering a board.
+## Using it with EKOS
 
-## TODO
+Select the **MoonLite** focuser and the serial port of the Seeeduino XIAO. The baud rate doesn't matter, because the XIAO has a USB connection of its own.
 
-- ~~Implement faster IR recieve library. Maybe: https://github.com/NicoHood/IRLremote~~ Library only for AVR/ ESP boards
-- ~~Make temp reading fast (fast analog read) and non-blocking (example: BlinkWithOutDelay).~~ Done
-- ~~Reduce/ eliminate floating point math.~~ Done
-- ~~Create own fast stepper library using:~~ Done, see `FastStepper.h`
-  - ~~Direct port manipulation https://forum.seeedstudio.com/t/direct-port-access-in-arduino-ide/253807/6~~
-  - ~~50 % duty cycle step pulsewidth as needed for TMC2130 mycroplyer https://download.mikroe.com/documents/datasheets/TMC220x_TMC222x_Datasheet.pdf#page=59~~
-  - Not done: microstepping to low value for fast moves and more micro-stepping in the last phase of movement. The TMC2130 already interpolates the steps to 256 microsteps and making the steps takes the XIAO only a few percent of its time, so it would add a risk of position errors for little gain.
-- ~~Eliminate backlash by always moving from one direction as the final move.~~ Done
- 
-Not for now, but something to think about:
-- Use the servo output and enable 'mirror lock' as a functionality (bool MirrorLock = true/ false) for Schmidt-Cassegrain telescopes.
+Positions are in microsteps. The focuser doesn't remember its position without power: it always starts at 10000, so that there is room to move both ways.
 
-Code originally adopted from https://github.com/orlyandico/arduino-focuser-moonlite
+### Supported commands
 
-The settings and the current formula for the TMC2130 come from the TMC2130Stepper library by teemuatlut (MIT license) https://github.com/teemuatlut/TMC2130Stepper
+| Command | Function |
+|---|---|
+| `:GP#` | Get the current position |
+| `:GN#` | Get the target position |
+| `:SNxxxx#` | Set the target position |
+| `:FG#` | Start the move |
+| `:FQ#` | Stop. The motor brakes first, at full speed this takes 750 microsteps |
+| `:GI#` | Is the motor moving? `01` or `00` |
+| `:SPxxxx#` | Give the current position a new number, without moving |
+| `:PH#` | Same, with position 10000 |
+| `:GT#` | Get the temperature in half degrees Celsius |
+| `:GV#` | Get the firmware version (`12`) |
+| `:GB#` `:GC#` `:GD#` `:GH#` | Always give the same answer: `00`, `02`, `04` and `00` |
 
+All numbers are hexadecimal, temperatures below zero are two's complement. Other commands are ignored, such as those for speed, half steps and temperature compensation. The [INDI driver](https://github.com/indilib/indi/blob/master/drivers/focuser/moonlite.cpp) shows how EKOS uses the protocol.
 
-Here is the prototype connected to my 8" Celestron:
-![Focuser attached to telescope](https://raw.githubusercontent.com/speetb/scopefocus/main/Installed.jpg)
+## How it works
+
+- **Steps** are made in a timer interrupt. See the explanation at the top of [FastStepper.h](firmware/ScopeFocus/FastStepper.h).
+- **The motor driver** (TMC2130) is set up over SPI. It interpolates the steps to 256 microsteps by itself. That is why the firmware doesn't change the microstep setting during a move: it would add a risk of position errors for little gain.
+- **The temperature** is averaged over 64 readings by the analog-to-digital converter itself. The firmware only picks up the result.
+
+## Known issues
+
+- A garbled command of 8 or more characters can make the firmware read past the end of its buffer. Normal commands are shorter.
+
+## Ideas
+
+- Use the servo connector for a mirror lock on Schmidt-Cassegrain telescopes.
+- Bring back the infrared remote control, which was removed in June 2024. [IRLremote](https://github.com/NicoHood/IRLremote) is fast, but only works on AVR and ESP boards.
+
+## Credits
+
+- Originally based on [arduino-focuser-moonlite](https://github.com/orlyandico/arduino-focuser-moonlite) by orlyandico.
+- The settings and the current formula for the TMC2130 come from the [TMC2130Stepper](https://github.com/teemuatlut/TMC2130Stepper) library by teemuatlut (MIT license).
+
+ScopeFocus is available under the [BSD 2-Clause license](LICENSE).
