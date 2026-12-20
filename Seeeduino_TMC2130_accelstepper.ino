@@ -13,7 +13,7 @@
 #define Backlash    500    //How many microsteps to over-travel for single-direction focusing
 #define StartPos    10000  //This defines the position in microsteps the focuser starts up at. Useful since no negative position values are allowed.
 
-//Pin def for my prototype
+//Pin def for my prototype and ScopeFocus v1.0 (see Schematic.PNG)
 //#define EnPin       6
 //#define DirPin      5
 //#define StepPin     4
@@ -156,9 +156,20 @@ void loop(){
     
     // stop a move
     if (!strcasecmp(cmd, "FQ")){
-      stepper.moveTo(stepper.currentPosition());
-      stepper.run();
-      isRunning = true;
+      Dir = 0; //cancel the backlash return leg, otherwise the focuser backs up after stopping
+      if (isRunning){
+        // stop() can end one step past the target, so if the motor is already braking towards it, let it finish there
+        float curSpeed = stepper.speed();
+        long toGo = stepper.distanceToGo();
+        long brakeDist = (curSpeed * curSpeed) / (2.0 * MaxAcc) + 1;
+        bool isBraking = (toGo * curSpeed > 0) && (labs(toGo) <= brakeDist);
+        if (!isBraking){
+          stepper.stop(); //decelerate to a standstill, loop() clears isRunning once there
+        }
+      }
+      else{
+        stepper.moveTo(stepper.currentPosition()); //drop a target that was set but not started
+      }
     }
     
     // set new motor position
@@ -182,6 +193,7 @@ void loop(){
 
     // home the motor, hard-coded, ignore parameters since we only have one motor
     if (!strcasecmp(cmd, "PH")){
+      Dir = 0;
       stepper.setCurrentPosition(10000);
       isRunning = true;
     }
@@ -203,6 +215,9 @@ void loop(){
     // get the new motor position (target)
     if (!strcasecmp(cmd, "GN")){
       Pos = stepper.targetPosition();
+      if (Dir == 1){
+        Pos = Pos - Backlash; //report the requested target, not the temporary over-travel
+      }
       char tempString[6];
       sprintf(tempString, "%04X", Pos);
       Serial.print(tempString);
@@ -219,12 +234,9 @@ void loop(){
         }
         MeasVolt = 3.3 * TempSum / (4095 * TempAvgs);
         Temperature = float((MeasVolt - 0.5) * 200);
-        if(Temperature < 0){
-          Temperature += 65536;
-        }
       }
       char tempString[6];
-      sprintf(tempString, "%04X", Temperature);
+      sprintf(tempString, "%04X", (uint16_t)Temperature); //4 digits two's complement, also below 0 C
       Serial.print(tempString);
       Serial.print("#");
     }
@@ -267,6 +279,7 @@ void loop(){
     // set current motor position
     if (!strcasecmp(cmd, "SP")){
       Pos = hexstr2long(param);
+      Dir = 0;
       stepper.setCurrentPosition(Pos);
     }
   }
