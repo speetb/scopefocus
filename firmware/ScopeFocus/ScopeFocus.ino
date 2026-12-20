@@ -19,11 +19,11 @@
 #define StartPos    10000  //This defines the position in microsteps the focuser starts up at. Useful since no negative position values are allowed.
 
 //Pin def for my prototype and ScopeFocus v1.0 (see hardware/schematic-v1.0.png)
-//#define EnPin       6
-//#define DirPin      5
-//#define StepPin     4
-//#define CsPin       7
-//#define TempPin     A2
+#define EnPin       6
+#define DirPin      5
+#define StepPin     4
+#define CsPin       7
+#define TempPin     A2
 //#define RecieverPin 3
 //#define AuxPin      0
 //#define DiagPin     7
@@ -37,11 +37,11 @@
 //#define DiagPin #
 
 //Pin def for ScopeFocus v1.2
-#define EnPin       3
-#define DirPin      2
-#define StepPin     1
-#define CsPin       7
-#define TempPin     A0
+//#define EnPin       3
+//#define DirPin      2
+//#define StepPin     1
+//#define CsPin       7
+//#define TempPin     A0
 
 FastStepper stepper;
 uint16_t stepperRamp[FastStepper::rampSteps(MaxSpeed, MaxAcc) + 1];
@@ -117,15 +117,19 @@ void loop(){
     // read the command until the terminating # character
     while (Serial.available() && !eoc){
       inChar = Serial.read();
-      if (inChar != '#' && inChar != ':'){
-        line[idx++] = inChar;
-        if (idx >= 8){
-          idx = 8 - 1;
-        }
+      if (inChar == ':'){ //start of a command, forget what came before it
+        memset(line, 0, 8);
+        idx = 0;
+      }
+      else if (inChar == '#'){
+        eoc = 1;
       }
       else{
-        if (inChar == '#'){
-          eoc = 1;
+        if (idx < 7){ //keep a zero at the end
+          line[idx] = inChar;
+        }
+        if (idx < 8){ //8 means that the command is too long
+          idx++;
         }
       }
     }
@@ -137,6 +141,9 @@ void loop(){
     memset(param, 0, 8);
     
     uint8_t len = strlen(line);
+    if (idx > 7){
+      len = 0; //too long, so it is garbled: ignore it
+    }
     if (len >= 2){
       strncpy(cmd, line, 2);
     }
@@ -162,7 +169,7 @@ void loop(){
     }
     
     // set new motor position
-    if (!strcasecmp(cmd, "SN")){
+    if (!strcasecmp(cmd, "SN") && isHex(param)){
       Target = hexstr2long(param);
       if (isRunning){
         startMove(); //change the target of the current move
@@ -245,7 +252,7 @@ void loop(){
     }
     
     // set current motor position
-    if (!strcasecmp(cmd, "SP")){
+    if (!strcasecmp(cmd, "SP") && isHex(param)){
       setPosition(hexstr2long(param));
     }
   }
@@ -253,7 +260,10 @@ void loop(){
 
 // Move to Target. Outward moves go further than needed first, so that the last part is always inward.
 void startMove(){
-  setMotorCurrent(true);
+  if (!isRunning && !setupDriver()){
+    Target = stepper.currentPosition(); //the motor can't move, so don't count steps either
+    return;
+  }
   isRunning = true;
   // When changing the target of an inward move, the motor may not be able to brake before the new target
   int32_t from = min(stepper.currentPosition(), stepper.restPosition());
@@ -300,20 +310,30 @@ void updateMove(){
   }
 }
 
-// Write a register of the TMC2130: 1 byte address (+ 0x80 for writing) and 4 bytes data
-void writeDriver(uint8_t address, uint32_t value){
+// Send a message to the TMC2130: 1 byte address and 4 bytes data. Returns the data of its reply.
+uint32_t sendDriver(uint8_t address, uint32_t value){
+  uint32_t reply = 0;
   SPI.beginTransaction(SPISettings(2000000, MSBFIRST, SPI_MODE3));
   digitalWrite(CsPin, LOW);
-  SPI.transfer(address | 0x80);
-  SPI.transfer(value >> 24);
-  SPI.transfer(value >> 16);
-  SPI.transfer(value >> 8);
-  SPI.transfer(value);
+  SPI.transfer(address);
+  for (int8_t shift = 24; shift >= 0; shift -= 8){
+    reply = reply << 8 | SPI.transfer(value >> shift);
+  }
   digitalWrite(CsPin, HIGH);
   SPI.endTransaction();
+  return reply;
 }
 
-// Set up the TMC2130. The motor stays off, stepper.begin() switches it on.
+void writeDriver(uint8_t address, uint32_t value){
+  sendDriver(address | 0x80, value);
+}
+
+uint32_t readDriver(uint8_t address){
+  sendDriver(address, 0);
+  return sendDriver(address, 0); //the answer comes with the next message
+}
+
+// Prepare the pins and the TMC2130. The motor stays off, stepper.begin() switches it on.
 void beginDriver(){
   pinMode(CsPin, OUTPUT);
   digitalWrite(CsPin, HIGH);
@@ -323,7 +343,12 @@ void beginDriver(){
   digitalWrite(StepPin, LOW);
   SPI.begin();
   delay(200); //give the driver time to start up
-  
+  setupDriver();
+}
+
+// Send all settings to the TMC2130, with the current for moving. This is done before every move, because the driver
+// forgets them without motor power. Returns false if it doesn't respond, most likely because it has no power.
+bool setupDriver(){
   // Clear what we don't use: the driver keeps its settings if only the Seeeduino restarts
   const uint8_t unused[] = {TPOWERDOWN, TPWMTHRS, TCOOLTHRS, THIGH, XDIRECT, VDCMIN, COOLCONF, ENCM_CTRL};
   for (uint8_t address : unused){
@@ -331,7 +356,9 @@ void beginDriver(){
   }
   writeDriver(GCONF, StealthChop);
   writeDriver(PWMCONF, PwmConf);
-  setMotorCurrent(true); //also writes CHOPCONF
+  isHolding = true; //makes sure that the current is sent
+  setMotorCurrent(true);
+  return readDriver(CHOPCONF) == (ChopConf | (RunSense ? HighSense : 0));
 }
 
 // Only talks to the driver if something changes
@@ -375,6 +402,11 @@ void updateTemperature(){
     ADC->SWTRIG.reg = ADC_SWTRIG_START;
     isMeasuring = true;
   }
+}
+
+// A position must have hexadecimal digits only. Otherwise a garbled command could move the focuser to 0.
+bool isHex(const char *text){
+  return *text && strspn(text, "0123456789ABCDEFabcdef") == strlen(text);
 }
 
 long hexstr2long(char *line){

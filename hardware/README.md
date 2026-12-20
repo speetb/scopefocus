@@ -16,7 +16,7 @@
 
 The pins differ per board version. Select the set for your board at the top of the [sketch](../firmware/ScopeFocus/ScopeFocus.ino).
 
-| Signal | Prototype and v1.0 | v1.1 | v1.2 (active by default) |
+| Signal | Prototype and v1.0 (active by default) | v1.1 | v1.2 |
 |---|---|---|---|
 | Enable (EN) | 6 | 5 | 3 |
 | Direction (DIR) | 5 | 4 | 2 |
@@ -60,4 +60,4 @@ An early version of the KiCad files (`Focuser01.sch`, `Focuser01.kicad_pcb` and 
 | J2 Motor | 1: M1B, 2: M1A, 3: M2A, 4: M2B |
 | J3 Temperature sensor | 1: 3.3 V, 2: signal, 3: GND |
 | J4 Servo | 1: 5 V, 2: signal, 3: GND |
-| JP1 Motor power | 1-2: 5 V from USB, 2-3: barrel connector |
+| JP1 Motor power | 1-2: 5 V from USB, 2-3: barrel connector. Without motor power the focuser doesn't move |

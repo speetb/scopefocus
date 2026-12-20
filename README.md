@@ -12,6 +12,7 @@ A small motor focuser for telescopes. The electronics sit on the back of the ste
 - Smooth and quiet motor control, with steps that are not delayed by USB traffic
 - Backlash compensation: the final approach is always made from the same direction
 - Temperature measurement, every second while the motor stands still
+- Checks before every move that the motor driver responds, so the position stays right without motor power
 - Power from USB or from a 5.5 mm barrel connector (up to 24 V), selected with a jumper
 - No extra Arduino libraries needed
 
@@ -31,7 +32,7 @@ The board also has an infrared receiver and a connector for an RC servo. The cur
 2. In the Arduino IDE, add this address under *File > Preferences > Additional boards manager URLs*: `https://files.seeedstudio.com/arduino/package_seeeduino_boards_index.json`
 3. Install **Seeed SAMD Boards** in the boards manager (tested with 1.8.5) and select the board **Seeeduino XIAO**.
 4. Open `firmware/ScopeFocus/ScopeFocus.ino`. Keep the `FastStepper` files in the same folder.
-5. **Select the pins of your board version** at the top of the sketch: uncomment the set for your board and comment out the others. The set for v1.2 is active by default.
+5. **Select the pins of your board version** at the top of the sketch: uncomment the set for your board and comment out the others. The set for the prototype and v1.0 is active by default.
 6. Upload the sketch.
 
 > **Warning:** the wrong pin set can damage the temperature sensor or the infrared receiver. See the [pins per board version](hardware/README.md#board-versions).
@@ -58,6 +59,10 @@ Select the **MoonLite** focuser and the serial port of the Seeeduino XIAO. The b
 
 Positions are in microsteps. The focuser doesn't remember its position without power: it always starts at 10000, so that there is room to move both ways.
 
+- **Motor power:** you can switch it on before or after connecting USB. Without motor power the focuser refuses to move. EKOS may still report that the focuser reached the requested position, but the position it shows doesn't change. Switch on the power and repeat the move.
+- **Backlash:** the firmware already compensates for it. EKOS has its own backlash and overscan settings: use either those or the `Backlash` setting of the firmware, not both.
+- **Temperature compensation:** use *Adaptive Focus* in EKOS, with the focuser as the temperature source.
+
 ### Supported commands
 
 | Command | Function |
@@ -65,7 +70,7 @@ Positions are in microsteps. The focuser doesn't remember its position without p
 | `:GP#` | Get the current position |
 | `:GN#` | Get the target position |
 | `:SNxxxx#` | Set the target position |
-| `:FG#` | Start the move |
+| `:FG#` | Start the move, if there is motor power |
 | `:FQ#` | Stop. The motor brakes first, at full speed this takes 750 microsteps |
 | `:GI#` | Is the motor moving? `01` or `00` |
 | `:SPxxxx#` | Give the current position a new number, without moving |
@@ -74,22 +79,24 @@ Positions are in microsteps. The focuser doesn't remember its position without p
 | `:GV#` | Get the firmware version (`12`) |
 | `:GB#` `:GC#` `:GD#` `:GH#` | Always give the same answer: `00`, `02`, `04` and `00` |
 
-All numbers are hexadecimal, temperatures below zero are two's complement. Other commands are ignored, such as those for speed, half steps and temperature compensation. The [INDI driver](https://github.com/indilib/indi/blob/master/drivers/focuser/moonlite.cpp) shows how EKOS uses the protocol.
+All numbers are hexadecimal, temperatures below zero are two's complement. Garbled commands are ignored, and so are other commands, such as those for speed, half steps and temperature compensation. The [INDI driver](https://github.com/indilib/indi/blob/master/drivers/focuser/moonlite.cpp) shows how EKOS uses the protocol.
 
 ## How it works
 
 - **Steps** are made in a timer interrupt. See the explanation at the top of [FastStepper.h](firmware/ScopeFocus/FastStepper.h).
-- **The motor driver** (TMC2130) is set up over SPI. It interpolates the steps to 256 microsteps by itself. That is why the firmware doesn't change the microstep setting during a move: it would add a risk of position errors for little gain.
+- **The motor driver** (TMC2130) forgets its settings without motor power. That is why the firmware sends them again before every move, and reads one back to check that the driver responds.
+- **Microsteps:** the driver interpolates the steps to 256 microsteps by itself. That is why the firmware doesn't change the microstep setting during a move: it would add a risk of position errors for little gain.
 - **The temperature** is averaged over 64 readings by the analog-to-digital converter itself. The firmware only picks up the result.
 
 ## Known issues
 
-- A garbled command of 8 or more characters can make the firmware read past the end of its buffer. Normal commands are shorter.
+- If the motor power fails during a move, the firmware doesn't notice. The position is then no longer right.
 
 ## Ideas
 
+- Remember the position without power.
 - Use the servo connector for a mirror lock on Schmidt-Cassegrain telescopes.
-- Bring back the infrared remote control, which was removed in June 2024. [IRLremote](https://github.com/NicoHood/IRLremote) is fast, but only works on AVR and ESP boards.
+- Bring back the infrared remote control, which was removed in June 2024. [IRLremote](https://github.com/NicoHood/IRLremote) is fast, but only works on AVR and ESP boards. [IRremote](https://github.com/Arduino-IRremote/Arduino-IRremote) uses the same timer (TC3) as `FastStepper` by default, so it needs another one.
 
 ## Credits
 
