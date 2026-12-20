@@ -4,7 +4,7 @@ A small motor focuser for telescopes. The electronics sit on the back of the ste
 
 ![ScopeFocus on an 8" Celestron](images/installed.jpg)
 
-> **Status (December 2026):** the firmware has been largely rewritten: motor control, motor driver and temperature measurement. It compiles for all board versions and passed the tests in a simulator, but it has **not been tested on a real motor yet**. The last version before these changes is [877cc9c](https://github.com/speetb/scopefocus/tree/877cc9c) (June 2024).
+> **Status (December 2026):** the firmware has been largely rewritten: motor control, motor driver and temperature measurement. It compiles for all board versions and passed the tests in a simulator, but it has **not been tested on a real motor yet**, see [Next steps](#next-steps). The last version before these changes is [877cc9c](https://github.com/speetb/scopefocus/tree/877cc9c) (June 2024).
 
 ## Features
 
@@ -91,6 +91,21 @@ All numbers are hexadecimal, temperatures below zero are two's complement. Garbl
 ## Known issues
 
 - If the motor power fails during a move, the firmware doesn't notice. The position is then no longer right.
+
+## Next steps
+
+The new firmware is on the `faststepper` branch. Test it on a telescope before merging it into `main`:
+
+- [ ] Short outward move, for example 200 steps: it turns the right way, goes 500 steps too far and comes back.
+- [ ] Long move both ways and back to the start: the focuser ends exactly where it began.
+- [ ] Stop halfway through a long move: it brakes within about half a second and stays there.
+- [ ] Temperature: EKOS shows the right value.
+- [ ] Move without motor power: the position stays the same. After switching on the power, the same move works.
+- [ ] The motor runs quietly and doesn't get hotter than before.
+
+If the focuser refuses every move, the reply of the motor driver doesn't arrive. Check the motor power and the wire between D9 and SDO.
+
+When everything works: remove the status notice at the top and this section, and merge the branch.
 
 ## Ideas
 
