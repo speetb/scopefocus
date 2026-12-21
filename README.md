@@ -23,7 +23,7 @@ The board also has an infrared receiver and a connector for an RC servo. The cur
 | Folder | Contents |
 |---|---|
 | [firmware/ScopeFocus](firmware/ScopeFocus) | The Arduino sketch, with its own stepper library `FastStepper` |
-| [hardware](hardware/README.md) | Parts, pins per board version, wiring, and the KiCad designs of circuit boards v1.3 and v2.0 |
+| [hardware](hardware/README.md) | Parts, pins per board version, wiring, the KiCad designs of circuit boards v1.3 and v2.0, and a 3D-printable case for v2.0 |
 | [images](images) | Photos |
 
 ## Installing

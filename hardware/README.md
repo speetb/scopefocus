@@ -32,7 +32,7 @@ There are no drawings of v1.1 and v1.2.
 
 ## Circuit board v2.0
 
-v2.0 is a compact version: 34.4 × 35.6 mm, against 41.9 × 40.6 mm for v1.0 and v1.3. It has only through-hole parts and no resistors. The infrared receiver, the servo header, the 5 V connection and the motor power jumper are gone: the motor always gets its power from the barrel jack, and the XIAO gets its power from USB. The pins are the same as on v1.0, so the firmware needs no change. It doesn't fit the v1.0 case.
+v2.0 is a compact version: 34.4 × 35.6 mm, against 41.9 × 40.6 mm for v1.0 and v1.3. It has only through-hole parts and no resistors. The infrared receiver, the servo header, the 5 V connection and the motor power jumper are gone: the motor always gets its power from the barrel jack, and the XIAO gets its power from USB. The pins are the same as on v1.0, so the firmware needs no change. It doesn't fit the v1.0 case; see [Case](#case) for a new one.
 
 > **Not tested yet.** The design passes KiCad's electrical and design rule checks, but no board has been made yet. Before you order, print [the 1:1 drawing](kicad-v2.0/production/ScopeFocus-v2.0-print-1to1.pdf) at 100 % (no "fit to page") and lay the parts on it.
 
@@ -72,6 +72,43 @@ The board has 2 layers. Any board maker can produce it with its standard setting
 - J2 (motor) and J3 (TMP36) form a single row of 7 pins at 2.54 mm pitch: one 1 × 7 header, straight or right-angled, fits.
 - The opening of the barrel jack is at the right edge.
 - With USB only, the XIAO runs but the motor doesn't move. 1N5819 carries 1 A, which is enough for 1 A RMS coil current: the driver draws less from the supply than it sends through the coils.
+
+### Case
+
+A 3D-printable case for v2.0 slides over the back of the Nema 17 motor, like the case of the prototype. It is 46.6 × 46.6 mm and 39.6 mm high with the lid, and it covers the last 14 mm of the motor. One M3 screw holds it on the motor, and three M3 screws hold the lid.
+
+> **Not tested yet.** The case was checked against a model of the board and its parts (no overlaps, the USB and power plugs pass through their openings), but it hasn't been printed yet.
+
+| Closed | Open, with the board | Motor side | Lid, inside |
+|---|---|---|---|
+| ![Closed case](case-v2.0/case-closed.png) | ![Open case with the board](case-v2.0/case-open.png) | ![Motor side of the case](case-v2.0/case-motor-side.png) | ![Inside of the lid](case-v2.0/lid-inside.png) |
+
+| File | Contents |
+|---|---|
+| [case-v2.0/ScopeFocus-v2.0-case.stl](case-v2.0/ScopeFocus-v2.0-case.stl), [case-v2.0/ScopeFocus-v2.0-lid.stl](case-v2.0/ScopeFocus-v2.0-lid.stl) | Ready to print, already in print orientation |
+| [case-v2.0/ScopeFocus-v2.0-case.step](case-v2.0/ScopeFocus-v2.0-case.step), [case-v2.0/ScopeFocus-v2.0-lid.step](case-v2.0/ScopeFocus-v2.0-lid.step) | For Fusion or another CAD program, in assembled position |
+| [case-v2.0/ScopeFocusCase](case-v2.0/ScopeFocusCase) | Fusion script that builds the case as an editable design |
+
+**Changing sizes in Fusion.** In Fusion, open Utilities › Add-Ins › Scripts and Add-Ins (Shift+S), add the [ScopeFocusCase](case-v2.0/ScopeFocusCase) folder with the **+** button, and click Run. A new design opens with the bodies "Case" and "Lid". To change a size, edit the values in `P` at the top of `ScopeFocusCase.py` and run it again. The main ones:
+
+| Value | Default | Change it when |
+|---|---|---|
+| `fit` | 0.3 mm | the case is too tight or too loose on the motor |
+| `space` | 17 mm | you use Dupont plugs on J2 and J3: set it to 22 mm. The default fits wires soldered to the pins |
+| `xiao_lift` | 8.5 mm | the XIAO sits on short male pins instead of female headers: set it to 2.5 mm, so the USB opening moves down |
+| `sleeve` | 14 mm | the motor's cable connector is further from its back end: the case then covers more of the motor |
+
+**Printing.**
+- Print the case with the open end on the bed, and the lid with its flat side down. Neither needs supports.
+- The floor between the motor and the board spans 42.6 mm. Most slicers bridge that well; if yours doesn't, use supports under the floor only.
+- PETG or ASA stands the warmth of the motor better than PLA.
+
+**Assembly.**
+1. Lay the board in from the top, components up. Its supports keep it 3 mm above the floor.
+2. Put the lid on. Its two clamps hold the board down.
+3. Fix the lid with three M3 × 8 screws, which cut their own thread.
+4. Turn the case so the cable slot faces the motor's cable, and slide it over the back of the motor.
+5. Fix the case with an M3 × 8 screw in the hole on the side; tighten it gently. The TMP36 cable leaves through the same slot.
 
 ## Circuit board v1.3
 

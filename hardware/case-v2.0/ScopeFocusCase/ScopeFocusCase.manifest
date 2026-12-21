@@ -1,0 +1,10 @@
+{
+	"autodeskProduct":	"Fusion360",
+	"type":	"script",
+	"author":	"ScopeFocus",
+	"description":	{
+		"":	"Builds the 3D-printable case for ScopeFocus circuit board v2.0"
+	},
+	"supportedOS":	"windows|mac",
+	"editEnabled":	true
+}
