@@ -18,7 +18,7 @@
 #define Backlash    500    //How many microsteps to over-travel for single-direction focusing
 #define StartPos    10000  //This defines the position in microsteps the focuser starts up at. Useful since no negative position values are allowed.
 
-//Pin def for my prototype and ScopeFocus v1.0 (see hardware/schematic-v1.0.png)
+//Pin def for my prototype, ScopeFocus v1.0, v1.3 and v2.0 (see hardware/README.md)
 #define EnPin       6
 #define DirPin      5
 #define StepPin     4

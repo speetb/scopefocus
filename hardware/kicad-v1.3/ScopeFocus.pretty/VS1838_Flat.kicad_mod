@@ -1,0 +1,171 @@
+(footprint "VS1838_Flat"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(descr "VS1838 infrared receiver, leads bent so the body lies flat over the board")
+	(property "Reference" "REF**"
+		(at 2 -2.54 0)
+		(layer "F.SilkS")
+		(uuid "9dfc7d59-bbbc-4e52-912e-c4c003f63a24")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Value" "VS1838_Flat"
+		(at -11 -0.8 0)
+		(layer "F.Fab")
+		(uuid "39061c36-97c4-47d4-9f43-f0f3030f5b2d")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "fbc8665d-7081-4786-9380-a38b3db49ead")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "2d60be61-f697-4808-8e94-a74520365eed")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(attr through_hole)
+	(duplicate_pad_numbers_are_jumpers no)
+	(fp_line
+		(start -0.95 -6.05)
+		(end 0.95 -6.05)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "eaacef52-6127-41de-a734-feb4ec434613")
+	)
+	(fp_line
+		(start 0.95 -6.05)
+		(end 0.95 0.97)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "d2577c32-bd6f-4903-ba9f-781d8d4d247a")
+	)
+	(fp_line
+		(start 0.95 0.97)
+		(end -0.95 0.97)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "3accbb61-1cb6-4e31-b2f8-a95ac53f115e")
+	)
+	(fp_rect
+		(start -1.05 -6.15)
+		(end 1.05 1.05)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.CrtYd")
+		(uuid "892c0a54-c234-474d-aa5f-b296372a0d37")
+	)
+	(fp_line
+		(start -7.3 -5.08)
+		(end 0 -5.08)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "21047c52-810e-4bf8-92b9-d8b5995f662f")
+	)
+	(fp_line
+		(start -7.3 -2.54)
+		(end 0 -2.54)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "a37dc16d-692b-49be-89eb-caa40e6eda55")
+	)
+	(fp_line
+		(start -7.3 0)
+		(end 0 0)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "b7edbf2a-2806-4c01-b981-bb80ba2fd231")
+	)
+	(fp_rect
+		(start -15 -6.1)
+		(end -7.3 1)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.Fab")
+		(uuid "555f7ffe-7380-4867-b85a-672e2bc03217")
+	)
+	(fp_text user "${REFERENCE}"
+		(at -11 -2.54 0)
+		(layer "F.Fab")
+		(uuid "cdc6fb9c-2964-483f-9556-060d53944d41")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(pad "1" thru_hole rect
+		(at 0 0)
+		(size 1.6 1.6)
+		(drill 0.9)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "15f9fdbf-24c2-4875-802e-09b7ce552cff")
+	)
+	(pad "2" thru_hole circle
+		(at 0 -2.54)
+		(size 1.6 1.6)
+		(drill 0.9)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "97ce02c8-b202-4a71-a8cc-ede1f367c904")
+	)
+	(pad "3" thru_hole circle
+		(at 0 -5.08)
+		(size 1.6 1.6)
+		(drill 0.9)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "d58281a6-f4cd-4f91-a4af-48e912087f68")
+	)
+	(embedded_fonts no)
+)

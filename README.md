@@ -23,7 +23,7 @@ The board also has an infrared receiver and a connector for an RC servo. The cur
 | Folder | Contents |
 |---|---|
 | [firmware/ScopeFocus](firmware/ScopeFocus) | The Arduino sketch, with its own stepper library `FastStepper` |
-| [hardware](hardware/README.md) | Parts, pins per board version, wiring, schematic and circuit board |
+| [hardware](hardware/README.md) | Parts, pins per board version, wiring, and the KiCad designs of circuit boards v1.3 and v2.0 |
 | [images](images) | Photos |
 
 ## Installing
@@ -32,7 +32,7 @@ The board also has an infrared receiver and a connector for an RC servo. The cur
 2. In the Arduino IDE, add this address under *File > Preferences > Additional boards manager URLs*: `https://files.seeedstudio.com/arduino/package_seeeduino_boards_index.json`
 3. Install **Seeed SAMD Boards** in the boards manager (tested with 1.8.5) and select the board **Seeeduino XIAO**.
 4. Open `firmware/ScopeFocus/ScopeFocus.ino`. Keep the `FastStepper` files in the same folder.
-5. **Select the pins of your board version** at the top of the sketch: uncomment the set for your board and comment out the others. The set for the prototype and v1.0 is active by default.
+5. **Select the pins of your board version** at the top of the sketch: uncomment the set for your board and comment out the others. The set for the prototype, v1.0, v1.3 and v2.0 is active by default.
 6. Upload the sketch.
 
 > **Warning:** the wrong pin set can damage the temperature sensor or the infrared receiver. See the [pins per board version](hardware/README.md#board-versions).
