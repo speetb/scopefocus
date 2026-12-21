@@ -23,7 +23,7 @@ The pins differ per board version. Select the set for your board at the top of t
 | Step (STEP) | 4 | 3 | 1 |
 | Chip select (CS) | 7 | 7 | 7 |
 | Temperature sensor | A2 | A0 | A0 |
-| Infrared receiver (not used) | 3 | 2 | unknown |
+| Infrared receiver (not used) | 3 (none on v2.0) | 2 | unknown |
 | Servo (not used) | 1 (none on v2.0) | 1 | unknown |
 
 > **Warning:** do not use the v1.1 or v1.2 set on a prototype, v1.0, v1.3 or v2.0 board. The motor won't move, and the firmware drives pins that are connected to the outputs of the temperature sensor and/or the infrared receiver, which can damage them.
@@ -32,7 +32,7 @@ There are no drawings of v1.1 and v1.2.
 
 ## Circuit board v2.0
 
-v2.0 is a compact version: 34.4 × 35.6 mm, against 41.9 × 40.6 mm for v1.0 and v1.3. It has only through-hole parts and no resistors. The servo header, the 5 V connection and the motor power jumper are gone: the motor always gets its power from the barrel jack, and the XIAO gets its power from USB. The pins are the same as on v1.0, so the firmware needs no change. It doesn't fit the v1.0 case.
+v2.0 is a compact version: 34.4 × 35.6 mm, against 41.9 × 40.6 mm for v1.0 and v1.3. It has only through-hole parts and no resistors. The infrared receiver, the servo header, the 5 V connection and the motor power jumper are gone: the motor always gets its power from the barrel jack, and the XIAO gets its power from USB. The pins are the same as on v1.0, so the firmware needs no change. It doesn't fit the v1.0 case.
 
 > **Not tested yet.** The design passes KiCad's electrical and design rule checks, but no board has been made yet. Before you order, print [the 1:1 drawing](kicad-v2.0/production/ScopeFocus-v2.0-print-1to1.pdf) at 100 % (no "fit to page") and lay the parts on it.
 
@@ -57,6 +57,7 @@ The board has 2 layers. Any board maker can produce it with its standard setting
 ### Changes from v1.3
 
 - **Motor power always from the barrel jack** (7-24 V, centre positive). No jumper, no 5 V from USB, no servo header.
+- **No infrared receiver**: the firmware doesn't use it. D3 stays free.
 - **Only through-hole parts**: D1 is a 1N5819 (DO-41) and C1 is 6.3 mm wide.
 - **No resistors and no small capacitors.** The firmware averages 64 temperature readings, so the TMP36 needs no filter (R1 and C2). The driver is off while its EN pin is open (Fysetc), so it needs no pull-up (R2); v1.0 had none either. C3 is left out as well: the XIAO and the driver module have their own decoupling capacitors.
 - **No holes for DIAG0, DIAG1 and VREF**: the firmware doesn't use them. Solder the driver module without these three extra pins.
@@ -69,7 +70,6 @@ The board has 2 layers. Any board maker can produce it with its standard setting
 - D1 stands upright: its band (cathode) at the bottom on the round pad, the bent lead in the hole marked **A**.
 - C1: the long lead (+) goes in the hole marked **+**.
 - J2 (motor) and J3 (TMP36) form a single row of 7 pins at 2.54 mm pitch: one 1 × 7 header, straight or right-angled, fits.
-- The infrared receiver stands upright with its dome towards the bottom edge. You can leave it out: the firmware doesn't use it yet.
 - The opening of the barrel jack is at the right edge.
 - With USB only, the XIAO runs but the motor doesn't move. 1N5819 carries 1 A, which is enough for 1 A RMS coil current: the driver draws less from the supply than it sends through the coils.
 
@@ -89,11 +89,11 @@ v1.3 is a KiCad design of the v1.0 board with a few improvements. It uses the sa
 
 | File | Contents |
 |---|---|
-| [kicad/ScopeFocus.kicad_pro](kicad-v1.3/ScopeFocus.kicad_pro) | KiCad project: open this file in KiCad 10 |
-| [kicad/ScopeFocus.kicad_sym](kicad-v1.3/ScopeFocus.kicad_sym), [kicad/ScopeFocus.pretty](kicad-v1.3/ScopeFocus.pretty) | Symbols and footprints of the XIAO, the TMC2130 module, the infrared receiver and the headers. The project finds them by itself |
-| [kicad/production/ScopeFocus-v1.3-gerbers.zip](kicad-v1.3/production/ScopeFocus-v1.3-gerbers.zip) | Gerber and drill files to order the board |
-| [kicad/production/ScopeFocus-v1.3-BOM.csv](kicad-v1.3/production/ScopeFocus-v1.3-BOM.csv) | Parts list |
-| [kicad/production/ScopeFocus-v1.3-print-1to1.pdf](kicad-v1.3/production/ScopeFocus-v1.3-print-1to1.pdf) | Top side at actual size, to check the fit |
+| [kicad-v1.3/ScopeFocus.kicad_pro](kicad-v1.3/ScopeFocus.kicad_pro) | KiCad project: open this file in KiCad 10 |
+| [kicad-v1.3/ScopeFocus.kicad_sym](kicad-v1.3/ScopeFocus.kicad_sym), [kicad-v1.3/ScopeFocus.pretty](kicad-v1.3/ScopeFocus.pretty) | Symbols and footprints of the XIAO, the TMC2130 module, the infrared receiver and the headers. The project finds them by itself |
+| [kicad-v1.3/production/ScopeFocus-v1.3-gerbers.zip](kicad-v1.3/production/ScopeFocus-v1.3-gerbers.zip) | Gerber and drill files to order the board |
+| [kicad-v1.3/production/ScopeFocus-v1.3-BOM.csv](kicad-v1.3/production/ScopeFocus-v1.3-BOM.csv) | Parts list |
+| [kicad-v1.3/production/ScopeFocus-v1.3-print-1to1.pdf](kicad-v1.3/production/ScopeFocus-v1.3-print-1to1.pdf) | Top side at actual size, to check the fit |
 
 The board is 41.9 × 40.6 mm with 2 layers. Any board maker can produce it with its standard settings: 1.6 mm thick, smallest track and gap 0.2 mm, smallest hole 0.4 mm. Upload the zip file as it is.
 
@@ -131,7 +131,7 @@ An early version of the v1.0 KiCad files (`Focuser01.sch`, `Focuser01.kicad_pcb`
 | D0 | TMC2130 DIAG1 (not used; not connected in v2.0) |
 | D1 | Servo signal (not used; not connected in v2.0) |
 | D2 / A2 | TMP36 output (through R1 in v1.3) |
-| D3 | VS1838 output (not used) |
+| D3 | VS1838 output (not used; not connected in v2.0) |
 | D4 | TMC2130 STEP |
 | D5 | TMC2130 DIR |
 | D6 | TMC2130 EN (with pull-up R2 in v1.3) |

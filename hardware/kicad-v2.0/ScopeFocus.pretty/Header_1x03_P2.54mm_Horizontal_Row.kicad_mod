@@ -7,7 +7,7 @@
 	(property "Reference" "REF**"
 		(at 0 -2.4 0)
 		(layer "F.SilkS")
-		(uuid "d146659c-abcd-4e74-a8fe-6431b1301dc4")
+		(uuid "63a11da8-3886-44b1-9dcc-c9f08a76bc79")
 		(effects
 			(font
 				(size 1 1)
@@ -18,7 +18,7 @@
 	(property "Value" "Header_1x03_P2.54mm_Horizontal_Row"
 		(at 3.175 2.6 0)
 		(layer "F.Fab")
-		(uuid "04558720-8c19-46e0-9340-e5ff12d0a904")
+		(uuid "53e9c4ea-a4d5-4dff-bbdd-f0946a00125b")
 		(effects
 			(font
 				(size 1 1)
@@ -30,7 +30,7 @@
 		(at 0 0 0)
 		(layer "F.Fab")
 		(hide yes)
-		(uuid "14624534-9b2e-469b-8ecd-293ce8d9388b")
+		(uuid "7bc2c902-4fa0-491c-acd0-7e769eb35375")
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -41,7 +41,7 @@
 		(at 0 0 0)
 		(layer "F.Fab")
 		(hide yes)
-		(uuid "9f3f586a-7d22-4e02-bdf5-b23a3da38c5d")
+		(uuid "545dda58-8477-4774-84dc-c82177508759")
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -59,7 +59,7 @@
 		)
 		(fill no)
 		(layer "F.SilkS")
-		(uuid "0ae51ff2-1872-4559-aea2-5868c8176e47")
+		(uuid "8ac22ad5-0961-476e-bd10-f56ff876664c")
 	)
 	(fp_rect
 		(start -1.25 -1.25)
@@ -70,7 +70,7 @@
 		)
 		(fill no)
 		(layer "F.CrtYd")
-		(uuid "85f086a6-affe-4db4-8663-f00e90bcd248")
+		(uuid "675868ad-c2c3-4e23-8886-07f359a44fe6")
 	)
 	(fp_rect
 		(start -1.27 -1.27)
@@ -81,12 +81,12 @@
 		)
 		(fill no)
 		(layer "F.Fab")
-		(uuid "adc82611-2fc8-4c02-8054-ce65388be9c0")
+		(uuid "cff7f9c5-c5a8-4d0a-a656-ded3058add92")
 	)
 	(fp_text user "${REFERENCE}"
 		(at 2.54 0 0)
 		(layer "F.Fab")
-		(uuid "d0ef0aae-e01d-4ceb-8470-96376236a478")
+		(uuid "51030e20-6fc9-4707-974e-9202ae22b148")
 		(effects
 			(font
 				(size 1 1)
@@ -100,7 +100,7 @@
 		(drill 1)
 		(layers "*.Cu" "*.Mask")
 		(remove_unused_layers no)
-		(uuid "e2f7f720-87c3-497e-8c6b-9130e3e328ee")
+		(uuid "858608bb-0ea2-4f4e-aa49-798a15ffafe2")
 	)
 	(pad "2" thru_hole oval
 		(at 2.54 0)
@@ -108,7 +108,7 @@
 		(drill 1)
 		(layers "*.Cu" "*.Mask")
 		(remove_unused_layers no)
-		(uuid "493d5932-918c-48d4-9734-dba27cab0143")
+		(uuid "3e0ba79f-b897-4b9a-a566-081b7c2c73f4")
 	)
 	(pad "3" thru_hole oval
 		(at 5.08 0)
@@ -116,7 +116,7 @@
 		(drill 1)
 		(layers "*.Cu" "*.Mask")
 		(remove_unused_layers no)
-		(uuid "13863336-2155-49b1-ba98-16f89de00090")
+		(uuid "4ce0664c-f494-4085-9dd3-c905d9e1c7ca")
 	)
 	(embedded_fonts no)
 	(model "${KICAD8_3DMODEL_DIR}/Connector_PinHeader_2.54mm.3dshapes/PinHeader_1x03_P2.54mm_Vertical.wrl"
